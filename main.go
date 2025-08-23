@@ -1,14 +1,13 @@
 package main
 
 import (
+	"fmt"
+	"io"
 	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
-	stdnet "net"
 	"strings"
-	"time"
-	"io"
 
 	psnet "github.com/shirou/gopsutil/v3/net"
 	"github.com/shirou/gopsutil/v3/process"
@@ -46,24 +45,43 @@ var (
 
 var EXCLUDED = []string{"firefox", "chrome", "google-chrome"}
 
-func main() {
-	for {
-		// separador visual con timestamp manual
-		logger.Printf("\n%s%s%s\n", MAGENTA, strings.Repeat("═", 80), RESET)
-		logger.Printf("%sSCAN @ %s%s\n", GREEN, time.Now().Format("2006-01-02 15:04:05"), RESET)
-		logger.Printf("%s%s%s\n\n", MAGENTA, strings.Repeat("═", 80), RESET)
-
-		check()
-		time.Sleep(5 * time.Second)
-	}
+type ConnInfo struct {
+	Proc   *process.Process
+	Name   string
+	Pid    int32
+	Remote string
+	User   string
 }
 
-func check() {
+func main() {
+	infos := collectConnections()
+	if len(infos) == 0 {
+		logger.Println("No se encontraron conexiones activas")
+		return
+	}
+	for i, info := range infos {
+		logger.Printf("[%d] %s%s%s (PID %d) Remote: %s User: %s\n", i, BLUE, info.Name, RESET, info.Pid, info.Remote, info.User)
+	}
+	fmt.Print("Seleccione el índice del proceso a monitorear: ")
+	var choice int
+	if _, err := fmt.Scan(&choice); err != nil {
+		logger.Printf("Entrada inválida: %v\n", err)
+		return
+	}
+	if choice < 0 || choice >= len(infos) {
+		logger.Println("Selección fuera de rango")
+		return
+	}
+	monitorProcess(infos[choice])
+}
+
+func collectConnections() []ConnInfo {
 	conns, err := psnet.Connections("inet")
 	if err != nil {
 		logger.Printf("%sError: %v%s\n", RED, err, RESET)
-		return
+		return nil
 	}
+	var infos []ConnInfo
 	for _, c := range conns {
 		if c.Status != "ESTABLISHED" || c.Raddr.IP == "127.0.0.1" {
 			continue
@@ -76,37 +94,27 @@ func check() {
 		if contains(EXCLUDED, strings.ToLower(name)) {
 			continue
 		}
-		logger.Println(GREEN + "[+] Connection found" + RESET)
-		printInfo(p, c)
+		user, _ := p.Username()
+		infos = append(infos, ConnInfo{
+			Proc:   p,
+			Name:   name,
+			Pid:    c.Pid,
+			Remote: fmt.Sprintf("%s:%d", c.Raddr.IP, c.Raddr.Port),
+			User:   user,
+		})
 	}
+	return infos
 }
 
-func printInfo(p *process.Process, c psnet.ConnectionStat) {
-	name, _ := p.Name()
-	pid := p.Pid
-	status, _ := p.Status()
-	user, _ := p.Username()
-	exe, _ := p.Exe()
-	cmd, _ := p.Cmdline()
-
-	logger.Printf("%sProcess: %s%s (PID %d)%s\n", YELLOW, BLUE, name, pid, RESET)
-	logger.Printf("%sStatus: %s%s%s\n", YELLOW, BLUE, status, RESET)
-	logger.Printf("%sUser: %s%s%s\n", YELLOW, BLUE, user, RESET)
-	logger.Printf("%sExec: %s%s%s\n", YELLOW, BLUE, exe, RESET)
-	logger.Printf("%sCmd: %s%s%s\n", YELLOW, BLUE, cmd, RESET)
-	logger.Printf("%sLocal: %s%s:%d%s\n", YELLOW, BLUE, c.Laddr.IP, c.Laddr.Port, RESET)
-	logger.Printf("%sRemote: %s%s:%d%s\n", YELLOW, BLUE, c.Raddr.IP, c.Raddr.Port, RESET)
-
-	if host, err := stdnet.LookupAddr(c.Raddr.IP); err == nil && len(host) > 0 {
-		logger.Printf("%sRemote Hostname: %s%s%s\n", YELLOW, BLUE, host[0], RESET)
-	} else {
-		logger.Printf("%sRemote Hostname: %sNo disponible%s\n", YELLOW, RED, RESET)
+func monitorProcess(info ConnInfo) {
+	logger.Printf("Monitoreando %s (PID %d). Presiona Ctrl+C para salir.\n", info.Name, info.Pid)
+	pidStr := fmt.Sprint(info.Pid)
+	cmd := exec.Command("lsof", "-i", "-p", pidStr, "-r", "1")
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		logger.Printf("Error ejecutando monitor: %v\n", err)
 	}
-
-	// <<< espacio vacío entre conexiones
-	logger.Println()
 }
-
 
 func contains(list []string, s string) bool {
 	for _, v := range list {

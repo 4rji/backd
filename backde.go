@@ -130,7 +130,7 @@ func listOnce() []item {
 	for _, c := range conns {
 		isUDP := c.Type == syscall.SOCK_DGRAM
 		if !isUDP {
-			if c.Status != "ESTABLISHED" || c.Raddr.IP == "127.0.0.1" || c.Raddr.IP == "" {
+			if c.Status != "ESTABLISHED" || c.Raddr.IP == "" || isLoopbackIP(c.Raddr.IP) {
 				continue
 			}
 		}
@@ -147,10 +147,10 @@ func listOnce() []item {
 		}
 		seen[c.Pid] = true
 		user, _ := p.Username()
-		exe, _ := p.Exe()
+		exe := resolveExe(p)
 		remote := ""
 		if isUDP {
-			if c.Raddr.IP != "" {
+			if hasPeer(c.Raddr.IP, c.Raddr.Port) {
 				remote = formatAddr(c.Raddr.IP, c.Raddr.Port)
 			} else {
 				remote = formatAddr(c.Laddr.IP, c.Laddr.Port)
@@ -1242,7 +1242,7 @@ func activityView(pid int32, pname string, refreshSeconds int) (bool, int) {
 			up := time.Since(time.UnixMilli(ctime)).Truncate(time.Second)
 
 			ppid, pname := parentInfo(target)
-			exe, _ := target.Exe()
+			exe := resolveExe(target)
 
 			logger.Printf("  Process=%s PID=%d User=%s Status=%s\n", name, target.Pid, user, statusText)
 			logger.Printf("  ParentPID=%d ParentName=%s Uptime=%v Nice=%d\n", ppid, pname, up, nice)
@@ -1315,7 +1315,7 @@ func activityView(pid int32, pname string, refreshSeconds int) (bool, int) {
 					udp++
 					if len(rem) < 5 {
 						endp := ""
-						if pc.Raddr.IP != "" {
+						if hasPeer(pc.Raddr.IP, pc.Raddr.Port) {
 							endp = formatAddr(pc.Raddr.IP, pc.Raddr.Port)
 						} else {
 							endp = formatAddr(pc.Laddr.IP, pc.Laddr.Port)
@@ -1680,6 +1680,65 @@ func killTargetProcess(pid int32, name string) string {
 		name = fmt.Sprintf("PID %d", pid)
 	}
 	return YELLOW + "Process terminated: " + name + RESET
+}
+
+// isLoopbackIP reports whether ip is a loopback address (127.0.0.0/8, ::1, ::ffff:127.x).
+func isLoopbackIP(ip string) bool {
+	parsed := stdnet.ParseIP(strings.TrimSpace(ip))
+	return parsed != nil && parsed.IsLoopback()
+}
+
+// hasPeer reports whether a remote endpoint is real. On Linux an unconnected
+// UDP socket reports 0.0.0.0:0 (or :::0) as its remote address, not "".
+func hasPeer(ip string, port uint32) bool {
+	if port == 0 {
+		return false
+	}
+	switch strings.TrimSpace(ip) {
+	case "", "0.0.0.0", "::":
+		return false
+	}
+	return true
+}
+
+// resolveExe returns the process executable. Under a binfmt_misc emulator
+// (Rosetta, qemu-user) /proc/<pid>/exe points at the emulator, so the real
+// binary is taken from the first file-backed mapping in /proc/<pid>/maps.
+func resolveExe(p *process.Process) string {
+	exe, _ := p.Exe()
+	if !isEmulatorExe(exe) {
+		return exe
+	}
+	raw, err := os.ReadFile(fmt.Sprintf("/proc/%d/maps", p.Pid))
+	if err != nil {
+		return exe
+	}
+	if real := exeFromMaps(string(raw), exe); real != "" {
+		return real
+	}
+	return exe
+}
+
+func isEmulatorExe(exe string) bool {
+	base := filepath.Base(exe)
+	return base == "rosetta" || strings.HasPrefix(base, "qemu-")
+}
+
+// exeFromMaps returns the first file-backed mapping in maps that is not the
+// emulator itself. Loaders map the main binary before any library.
+func exeFromMaps(maps, emulator string) string {
+	for _, line := range strings.Split(maps, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 6 {
+			continue
+		}
+		path := strings.Join(fields[5:], " ")
+		if !strings.HasPrefix(path, "/") || path == emulator {
+			continue
+		}
+		return path
+	}
+	return ""
 }
 
 func formatAddr(ip string, port uint32) string {

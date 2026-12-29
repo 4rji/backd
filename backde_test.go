@@ -354,3 +354,55 @@ func TestRenderActivitySnapshot(t *testing.T) {
 		}
 	}
 }
+
+func TestIsLoopbackIP(t *testing.T) {
+	for ip, want := range map[string]bool{
+		"127.0.0.1": true, "127.5.6.7": true, "::1": true, "::ffff:127.0.0.1": true,
+		"10.0.0.1": false, "172.17.0.2": false, "::": false, "0.0.0.0": false, "": false,
+	} {
+		if got := isLoopbackIP(ip); got != want {
+			t.Errorf("isLoopbackIP(%q) = %v, want %v", ip, got, want)
+		}
+	}
+}
+
+func TestHasPeer(t *testing.T) {
+	tests := []struct {
+		ip   string
+		port uint32
+		want bool
+	}{
+		{"172.17.0.2", 45002, true},
+		{"::1", 53, true},
+		{"0.0.0.0", 0, false},
+		{"::", 0, false},
+		{"", 0, false},
+		{"172.17.0.2", 0, false},
+	}
+	for _, tt := range tests {
+		if got := hasPeer(tt.ip, tt.port); got != tt.want {
+			t.Errorf("hasPeer(%q, %d) = %v, want %v", tt.ip, tt.port, got, tt.want)
+		}
+	}
+}
+
+func TestExeFromMaps(t *testing.T) {
+	maps := strings.Join([]string{
+		"00400000-00401000 r--p 00000000 00:00 0",
+		"00401000-00480000 r-xp 00001000 fe:01 1234 /usr/bin/python3.11",
+		"7f00000-7f10000 r--p 00000000 fe:01 99 /run/rosetta/rosetta",
+		"7f20000-7f30000 r-xp 00000000 fe:01 55 /usr/lib/x86_64-linux-gnu/libc.so.6",
+		"7ffe0000-7fff0000 rw-p 00000000 00:00 0 [stack]",
+	}, "\n")
+	if got := exeFromMaps(maps, "/run/rosetta/rosetta"); got != "/usr/bin/python3.11" {
+		t.Fatalf("exeFromMaps = %q, want /usr/bin/python3.11", got)
+	}
+	onlyEmu := "7f00000-7f10000 r--p 00000000 fe:01 99 /run/rosetta/rosetta\n"
+	if got := exeFromMaps(onlyEmu, "/run/rosetta/rosetta"); got != "" {
+		t.Fatalf("exeFromMaps(only emulator) = %q, want empty", got)
+	}
+	spaced := "00401000-00480000 r-xp 00001000 fe:01 1234 /opt/My App/bin/tool\n"
+	if got := exeFromMaps(spaced, ""); got != "/opt/My App/bin/tool" {
+		t.Fatalf("exeFromMaps(spaced path) = %q", got)
+	}
+}

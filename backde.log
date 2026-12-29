@@ -67,3 +67,69 @@ LIST SCAN #27 @ 2026-12-29 17:56:38 (linux) items=0
 LIST SCAN #28 @ 2026-12-29 17:56:39 (linux) items=0
 LIST SCAN #29 @ 2026-12-29 17:56:40 (linux) items=0
 LIST SCAN #1 @ 2026-12-29 17:58:40 (linux) items=0
+LIST SCAN #1 @ 2026-12-29 17:58:59 (linux) items=1
+  1) go [TCP] PID=12171 Src=unk User=root Remote=192.178.129.141:443
+ACTIVITY SCAN #1 @ 2026-12-29 17:59:02 (linux) target=PID 12171
+  Process=go PID=12171 User=root Status=sleep
+  ParentPID=12165 ParentName=sh Uptime=13s Nice=20
+  Exec=/run/rosetta/rosetta
+  Cmd=/usr/local/go/bin/go build -o /tmp/bt/main .
+  CPU=14.9% MEM=0.3% RSS=82.7 MiB Threads=29 FDs=30 CtxSw=v:1458 nv:31
+  IO R=12.8 MiB W=108.3 MiB
+  TCP_ESTABLISHED=1 UDP=0 Remotes=tcp yucbflq-in-f141.1e100.net. (192.178.129.141:443)
+LIST SCAN #1 @ 2026-12-29 17:59:04 (linux) items=1
+  1) go [TCP] PID=12171 Src=unk User=root Remote=192.178.129.141:443
+LIST SCAN #1 @ 2026-12-29 17:59:14 (linux) items=5
+  1) python3 [TCP] PID=14346 Src=unk User=root Remote=172.17.0.2:52060
+  2) python3 [TCP] PID=14347 Src=unk User=root Remote=172.17.0.2:45001
+  3) python3 [UDP] PID=14348 Src=unk User=root Remote=172.17.0.2:45002
+  4) python3 [UDP] PID=14349 Src=unk User=root Remote=*:0
+  5) python3 [TCP] PID=14351 Src=unk User=root Remote=::1:38697
+LIST SCAN #2 @ 2026-12-29 17:59:25 (linux) items=5
+  1) python3 [TCP] PID=14346 Src=unk User=root Remote=172.17.0.2:52060
+  2) python3 [TCP] PID=14347 Src=unk User=root Remote=172.17.0.2:45001
+  3) python3 [UDP] PID=14348 Src=unk User=root Remote=172.17.0.2:45002
+  4) python3 [UDP] PID=14349 Src=unk User=root Remote=*:0
+  5) python3 [TCP] PID=14351 Src=unk User=root Remote=::1:38697
+LIST SCAN #3 @ 2026-12-29 17:59:35 (linux) items=5
+  1) python3 [TCP] PID=14346 Src=unk User=root Remote=172.17.0.2:52060
+  2) python3 [TCP] PID=14347 Src=unk User=root Remote=172.17.0.2:45001
+  3) python3 [UDP] PID=14348 Src=unk User=root Remote=172.17.0.2:45002
+  4) python3 [UDP] PID=14349 Src=unk User=root Remote=*:0
+  5) python3 [TCP] PID=14351 Src=unk User=root Remote=::1:38697
+LIST SCAN #4 @ 2026-12-29 17:59:45 (linux) items=5
+  1) python3 [TCP] PID=14346 Src=unk User=root Remote=172.17.0.2:52060
+  2) python3 [TCP] PID=14347 Src=unk User=root Remote=172.17.0.2:45001
+  3) python3 [UDP] PID=14348 Src=unk User=root Remote=172.17.0.2:45002
+  4) python3 [UDP] PID=14349 Src=unk User=root Remote=*:0
+  5) python3 [TCP] PID=14351 Src=unk User=root Remote=::1:38697
+LIST SCAN #5 @ 2026-12-29 17:59:55 (linux) items=0
+LIST SCAN #6 @ 2026-12-29 18:00:05 (linux) items=0
+LIST SCAN #7 @ 2026-12-29 18:00:15 (linux) items=0
+LIST SCAN #8 @ 2026-12-29 18:00:25 (linux) items=0
+LIST SCAN #9 @ 2026-12-29 18:00:35 (linux) items=0
+LIST SCAN #10 @ 2026-12-29 18:00:45 (linux) items=0
+LIST SCAN #11 @ 2026-12-29 18:00:55 (linux) items=0
+LIST SCAN #12 @ 2026-12-29 18:01:05 (linux) items=0
+LIST SCAN #13 @ 2026-12-29 18:01:16 (linux) items=0
+LIST SCAN #14 @ 2026-12-29 18:01:26 (linux) items=0
+LIST SCAN #15 @ 2026-12-29 18:01:36 (linux) items=0
+LIST SCAN #16 @ 2026-12-29 18:01:46 (linux) items=0
+LIST SCAN #17 @ 2026-12-29 18:01:56 (linux) items=0
+LIST SCAN #18 @ 2026-12-29 18:02:06 (linux) items=0
+LIST SCAN #19 @ 2026-12-29 18:02:16 (linux) items=0
+LIST SCAN #20 @ 2026-12-29 18:02:26 (linux) items=0
+LIST SCAN #21 @ 2026-12-29 18:02:36 (linux) items=0
+LIST SCAN #22 @ 2026-12-29 18:02:46 (linux) items=0
+LIST SCAN #23 @ 2026-12-29 18:02:56 (linux) items=0
+LIST SCAN #24 @ 2026-12-29 18:03:06 (linux) items=0
+LIST SCAN #25 @ 2026-12-29 18:03:16 (linux) items=0
+LIST SCAN #26 @ 2026-12-29 18:03:26 (linux) items=0
+LIST SCAN #27 @ 2026-12-29 18:03:36 (linux) items=0
+LIST SCAN #28 @ 2026-12-29 18:03:47 (linux) items=0
+LIST SCAN #29 @ 2026-12-29 18:03:57 (linux) items=0
+LIST SCAN #30 @ 2026-12-29 18:04:07 (linux) items=0
+LIST SCAN #31 @ 2026-12-29 18:04:17 (linux) items=0
+LIST SCAN #32 @ 2026-12-29 18:04:27 (linux) items=0
+LIST SCAN #33 @ 2026-12-29 18:04:37 (linux) items=0
+LIST SCAN #34 @ 2026-12-29 18:04:47 (linux) items=0

@@ -23,7 +23,7 @@ It is handy for spotting unexpected outbound connections, such as a binary runni
 
 ## Requirements
 
-- Go 1.24 or newer
+- Go 1.26 or newer
 - macOS, Linux or a BSD
 - Root privileges (the tool re-runs itself through `sudo -E` automatically)
 

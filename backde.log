@@ -37,3 +37,33 @@ LIST SCAN #1 @ 2026-11-27 20:10:12 (darwin) items=18
   16) replicatord [UDP] PID=11652 Src=sys User=simba Remote=*:52521
   17) ssh [TCP] PID=94627 Src=sys User=simba Remote=10.0.4.219:22
   18) syslogd [UDP] PID=377 Src=sys User=root Remote=*:64657
+LIST SCAN #1 @ 2026-12-29 17:55:53 (linux) items=0
+LIST SCAN #2 @ 2026-12-29 17:56:03 (linux) items=0
+LIST SCAN #3 @ 2026-12-29 17:56:13 (linux) items=0
+LIST SCAN #4 @ 2026-12-29 17:56:16 (linux) items=0
+LIST SCAN #5 @ 2026-12-29 17:56:16 (linux) items=0
+LIST SCAN #6 @ 2026-12-29 17:56:17 (linux) items=0
+LIST SCAN #7 @ 2026-12-29 17:56:18 (linux) items=0
+LIST SCAN #8 @ 2026-12-29 17:56:19 (linux) items=0
+LIST SCAN #9 @ 2026-12-29 17:56:20 (linux) items=0
+LIST SCAN #10 @ 2026-12-29 17:56:21 (linux) items=0
+LIST SCAN #11 @ 2026-12-29 17:56:22 (linux) items=0
+LIST SCAN #12 @ 2026-12-29 17:56:23 (linux) items=0
+LIST SCAN #13 @ 2026-12-29 17:56:24 (linux) items=0
+LIST SCAN #14 @ 2026-12-29 17:56:25 (linux) items=0
+LIST SCAN #15 @ 2026-12-29 17:56:26 (linux) items=0
+LIST SCAN #16 @ 2026-12-29 17:56:27 (linux) items=0
+LIST SCAN #17 @ 2026-12-29 17:56:28 (linux) items=0
+LIST SCAN #18 @ 2026-12-29 17:56:29 (linux) items=0
+LIST SCAN #19 @ 2026-12-29 17:56:30 (linux) items=0
+LIST SCAN #20 @ 2026-12-29 17:56:31 (linux) items=0
+LIST SCAN #21 @ 2026-12-29 17:56:32 (linux) items=0
+LIST SCAN #22 @ 2026-12-29 17:56:33 (linux) items=0
+LIST SCAN #23 @ 2026-12-29 17:56:34 (linux) items=0
+LIST SCAN #24 @ 2026-12-29 17:56:35 (linux) items=0
+LIST SCAN #25 @ 2026-12-29 17:56:36 (linux) items=0
+LIST SCAN #26 @ 2026-12-29 17:56:37 (linux) items=0
+LIST SCAN #27 @ 2026-12-29 17:56:38 (linux) items=0
+LIST SCAN #28 @ 2026-12-29 17:56:39 (linux) items=0
+LIST SCAN #29 @ 2026-12-29 17:56:40 (linux) items=0
+LIST SCAN #1 @ 2026-12-29 17:58:40 (linux) items=0
